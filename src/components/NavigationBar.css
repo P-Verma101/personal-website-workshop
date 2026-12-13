@@ -1,26 +1,84 @@
+/*The code for the floating glass navigation bar*/
 .custom-navbar {
-  background-color: rgba(209, 237, 255, 0.39);
-  backdrop-filter: blur(15px);
-  border-bottom: none;
-  padding: 8px 16px;
+    position: sticky;
+    top: 18px;
+    z-index: 1000;
+
+    width: 92%;
+    margin: 18px auto 0;
+    padding: 12px 24px;
+
+    background: rgba(9, 54, 57, 0.42);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 18px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+
+    transition: background 0.3s ease;
 }
 
-.nav-link{
-    color: #000000;
-    margin-left: 24px;
+/*The styling for the logo*/
+
+.nav-logo{
+    color: #ffffff !important;
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: none;
+}
+
+.nav-logo:hover{
+    color: #e8c77e !important;
+}
+
+/*Styling for the navigation links*/
+
+.custom-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.95) !important;
+
+    font-family: Arial, sans-serif;
+    font-size: 14px;
     font-weight: 500;
-    transition: color 0.3s ease, transform 0.2s ease;
+
+    margin-left: 20px;
+
+    transition: color 0.3s ease;
 }
 
-.nav-link:hover {
-    color: #61dafb;
-    transform: translateY(-2px);
+.custom-navbar .nav-link:hover,
+.custom-navbar .nav-link.active{
+    color: #e8c77e !important;
 }
 
-.navbar-toggle {
-    border: none;
+/*Mobile toggle*/
+
+.custom-navbar .navbar-toggler{
+    border-color: rgba(255, 255, 255, 0.5);
 }
 
-.navbar-toggler-icon {
-    filter: invert(1);
- }
+.custom-navbar .navbar-toggler-icon{
+    box-shadow: 0 0 0 2px rgba(232, 199, 126, 0.4);
+}
+
+/*Layout for a phone*/
+@media (max-width: 991px) {
+    .custom-navbar{
+        width: 94%;
+        padding: 12px 18px;
+    }
+
+    .custom-navbar .nav-link{
+        margin-left: 0;
+        padding: 12px 0;
+    }
+
+    .custom-navbar .navbar-collapse{
+        padding-top: 12px;
+    }
+    
+}

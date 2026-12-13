@@ -4,8 +4,12 @@ import "./NavigationBar.css";
 
 const NavigationBar = () => {
     return (
-        <Navbar expand= "lg" sticky="top" className="custom-navbar">
-            <Container>
+        <Navbar expand= "lg" className="custom-navbar">
+            <Container fluid>
+                <Navbar.Brand as={Link} to="/" className="navlogo">
+                Purnima
+                </Navbar.Brand>
+                
                 <Navbar.Toggle aria-controls= "basic-navbar-nav"/>
                 <Navbar.Collapse id= "basic-navbar-nav">
                     <Nav className="ms-auto">
