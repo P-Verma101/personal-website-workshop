@@ -3,15 +3,41 @@ import "./Home.css";
 
 const Home = () => {
     return (
-        <div className="home-container">
-        <div className="content">
-            <h1>My Name is Purnima</h1>
-            <h2>Welcome to My Website</h2>
-            <p>
-                I'm a Computer Science student from Victoria, BC. I'm passionate about software development and love creating projects that solve real-world problems. In my free time, I enjoy hiking, cooking, and exploring new technologies. This website is a place where I share my projects, experiences, and thoughts on technology. Feel free to explore and get in touch if you'd like to connect!
-            </p>
-        </div>
-        </div>
+        <main className="home-container" id="home">
+
+            {/*The code for the Main Lotus Pond*/}
+            <div className="pond-background">
+                {/*The Introduction portion*/}
+                <section className="home-intro">
+                    <p className="welcome-text">Namaste & Welcome!</p>
+
+                    <h1>I'm Purnima.</h1>
+                    <h2>Creativity meets technology.</h2>
+
+                    <p className="intro-description">I'm a Computer Science student from Victoria, BC. I'm 
+                        passionate about software development and love creating projects that solve 
+                        real-world problems. In my free time, I enjoy hiking, cooking, and exploring 
+                        new technologies. This website is a place where I share my projects, 
+                        experiences, and thoughts on technology. Welcome to my little corner of the 
+                        world, where I share my projects, experiences, and journey in technology.</p>
+
+                    <a href="#/projects" className="explore-button">Explore My Work</a>
+
+                </section>
+
+                {/*Interactive Lotus Implementation Program*/}
+                <div class="lotus-navigation">
+                    {/*Code for the lotus petals is put here*/}
+                </div>
+
+                {/*Code for the Decorative Footer*/}
+                <div className="pond-footer">
+                    <span>Designed with creative</span>
+                    <span>✦</span>
+                    <span>Inspired by nature</span>
+                </div>
+            </div>
+        </main>
     );
 };
 
