@@ -27,9 +27,7 @@ const Home = () => {
                 </section>
 
                 {/*Interactive Lotus Implementation Program*/}
-                <div class="lotus-navigation">
-                    <LotusNavigation />
-                </div>
+                <LotusNavigation />
 
                 {/*Code for the Decorative Footer*/}
                 <div className="pond-footer">

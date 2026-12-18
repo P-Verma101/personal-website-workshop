@@ -12,19 +12,30 @@ import "./LotusNavigation.css";
 This creates an array called petals that stores elements, where each petal represents a
 petal. Where each petal is given 2 properties:
  - Name: This is the section associated with the petal
- - Angle: This is the rotation angle used to position the petal, here the angles are used
-          used to evenly distributed around the centre of the lotus. The difference
-          between each angle is 60 degrees.
+ - Path: This is the path to go from one page to another.
 */
 const petals = [
-    { name: "About Me", angle: 0, path: "/about" },
-    { name: "Projects", angle: 60, path: "/projects" },
-    { name: "Skills", angle: 120, path: "/" },
-    { name: "Experience", angle: 180, path: "/" },
-    { name: "Contact", angle: 240, path: "/contact" },
-    { name: "Home", angle: 300, path: "/" }
+    { name: "About Me", path: "/about", angle: 0 },
+    { name: "Projects", path: "/projects", angle: 45 },
+    { name: "Skills", path: "/", angle: 90 },
+    { name: "Experience", path: "/", angle: 135 },
+    { name: "Education", path: "/", angle: 180 },
+    { name: "Creative", path:"/",angle: 225 },
+    { name: "Contact", path: "/contact", angle: 270 },
+    { name: "Home", path: "/", angle: 315 }
 ];
+//This is for the golden centre of the lotus goees home
+const CORE = {cx: 836, cy: 470, r: 62};
 
+//This is for the pointed petal where the tip is at -ry, and the base is at +ry
+function petalPath(){
+    return `
+    M 0 15
+    C -75 -45, -115 -170, 0 -285
+    C 115 -170, 75 -45, 0 15
+    Z
+    `;
+}
 
 /*
 This creates a React functional component LotusNavigation. The next line in this 
@@ -62,7 +73,8 @@ const LotusNavigation = () => {
             */}
             <svg
                 className = "lotus-svg"
-                viewBox = "0 0 400 400"
+                viewBox = "0 0 1672 941"
+                preserveAspectRatio = "xMidYMid slice"
                 role = "group"
                 aria-label = "Interactive lotus navigation"
                 >
@@ -86,7 +98,7 @@ const LotusNavigation = () => {
                             </radialGradient>
 
                             <filter id = "petalGlow" x = "-30%" y = "-30%" width = "160%" height = "160%">
-                                <feGaussianBlur stdDeviation = "5" result = "blur" />
+                                <feGaussianBlur stdDeviation = "7" result = "blur" />
                                 <feMerge>
                                     <feMergeNode in = "blur" />
                                     <feMergeNode in = "SourceGraphic" />
@@ -98,104 +110,32 @@ const LotusNavigation = () => {
                     {petals.map((petal) => (
                         <g
                             key = {petal.name}
-                            transform = {`rotate(${petal.angle} 200 200)`}
+                            transform = {`translate(${petal.cx} ${petal.cy}) rotate(${petal.angle})`}
                         >
                             <g
                                 className = "lotus-petal"
                                 role = "button"
-                                tabIndex = "0"
+                                tabIndex = {0}
                                 aria-label = {petal.name}
                                 onClick = {() => {
                                     setSelected(petal.name);
                                     navigate(petal.path);
                                 }}
-
-                                /*
-                                This allows someone to select a petal using the keyboard.
-                                The user can press either 'Enter' or 'Space' when the 
-                                petal is focused.
-                                */
                                 onKeyDown = {(event) => {
-                                    if (
-                                        event.key === "Enter" ||
-                                        event.key === " "
-                                    ) {
+                                    if (event.key === "Enter" || event.key === " "){
                                         event.preventDefault();
                                         setSelected(petal.name);
                                         navigate(petal.path);
                                     }
                                 }}
                                 >
-                                    {/*
-                                    This is the actual shape of the petal. The SVG  paths
-                                    uses the commands to draw shapes. Here the commands
-                                    that are used are as follows:
-                                    - H = This moves to a coordinate
-                                    - C = This draws a cubic Bezier curve
-                                    - Z = This closes the shape
-                                    The coordinates determines where the petal begins, how
-                                    its curve bend, and where it ends. The 2 C commands 
-                                    create the curved sides of the petal, which gives the
-                                    shape its pointed  lotus-petal appearance.
-                                    */}
                                     <path
                                         className = "petal-shape"
-                                        d = "M 200 215 C 125 180, 125 85, 200 25 C 275 85, 275 180, 200 215 Z"
-                                    />
-
-                                    {/*Peacock-Inspired Feather decoration*/}
-
-                                    {/*This creates the curved stem of the feather. Here Q is 
-                                    used instead of C because Q creates a quadratic Bezier
-                                    curve.
-                                    */}
-                                    <path
-                                        className = "feather-stem"
-                                        d = "M 200 185 Q 190 145 200 105"
-                                    />
-
-                                    {/*
-                                    This creates an oval shape, where there are 4
-                                    properties that are used in this:
-                                    - cx = horizontal centre
-                                    - cy = vertical centre
-                                    - rx = horizontal radius
-                                    - ry = vertical radius
-                                    Then smaller ellipses are layered on top of each other 
-                                    to create the peacock-feather eye.
-                                    */}
-                                    <ellipse
-                                        cx = "200"
-                                        cy = "125"
-                                        rx = "16"
-                                        ry = "29"
-                                        fill = "#d7a34d"
-                                    />
-
-                                    <ellipse
-                                        cx = "200"
-                                        cy = "125"
-                                        rx = "11"
-                                        ry = "23"
-                                        fill = "#087e83"
-                                    />
-
-                                    <ellipse
-                                        cx = "200"
-                                        cy = "125"
-                                        rx = "6"
-                                        ry = "15"
-                                        fill = "url(#featherEye)"
-                                    />
-
-                                    <circle
-                                        cx = "200"
-                                        cy = "125"
-                                        r = "3"
-                                        fill = "#e8d9a1"
+                                        d = {petalPath()}
+                                        fill = "url(#petalGradient)" 
                                     />
                                 </g>
-                        </g>
+                            </g>
                     ))}
 
                     {/*Inner Petals*/}
@@ -209,11 +149,11 @@ const LotusNavigation = () => {
                     {[30, 150, 270].map((angle) => (
                         <g
                             key = {angle}
-                            transform = {`rotate(${angle} 200 200)`}
+                            transform = {`translate(${CORE.cx} ${CORE.cy}) scale(0.55) rotate(${angle})`}
                             className = "inner-petal"
                         >
                             <path
-                                d = "M 200 220 C 145 190, 155 125, 200 85 C 245 125, 255 190, 200 220 Z"
+                                d = {petalPath(65, 100)}
                                 />
                         </g>
                     ))}
@@ -224,16 +164,16 @@ const LotusNavigation = () => {
                     This creates the outer circle at the centre of the lotus.
                     */}
                     <circle
-                        cx = "200"
-                        cy = "200"
-                        r = "34"
+                        cx = {CORE.cx}
+                        cy = {CORE.cy}
+                        r = {CORE.r}
                         className = "lotus-centre"
                     />
 
                     <circle
-                        cx = "200"
-                        cy = "200"
-                        r = "22"
+                        cx = {CORE.cx}
+                        cy = {CORE.cy}
+                        r = {CORE.r*0.65}
                         className = "lotus-centre-inner"
                     />
                     
@@ -243,9 +183,9 @@ const LotusNavigation = () => {
                     three circles creates the centre of the flower.
                     */}
                     <circle
-                        cx = "200"
-                        cy = "200"
-                        r = "9"
+                        cx = {CORE.cx}
+                        cy = {CORE.cy}
+                        r = {CORE.r*0.25}
                         fill = "#e8c77e"
                     />
                 </svg>
