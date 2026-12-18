@@ -4,6 +4,7 @@ that allows storing information that can change when the application is running.
 
 */
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 //This imports the CSS file responsible the styling for the lotus
 import "./LotusNavigation.css";
 
@@ -16,12 +17,12 @@ petal. Where each petal is given 2 properties:
           between each angle is 60 degrees.
 */
 const petals = [
-    { name: "About Me", angle: 0 },
-    { name: "Projects", angle: 60 },
-    { name: "Skills", angle: 120 },
-    { name: "Experience", angle: 180 },
-    { name: "Contact", angle: 240 },
-    { name: "Home", angle: 300}
+    { name: "About Me", angle: 0, path: "/about" },
+    { name: "Projects", angle: 60, path: "/projects" },
+    { name: "Skills", angle: 120, path: "/" },
+    { name: "Experience", angle: 180, path: "/" },
+    { name: "Contact", angle: 240, path: "/contact" },
+    { name: "Home", angle: 300, path: "/" }
 ];
 
 
@@ -36,6 +37,7 @@ const LotusNavigation = () => {
     
     //* This is the line state management
     const [selected, setSelected] = useState(null);
+    const navigate = useNavigate();
 
     return(
         <div className = "lotus-wrapper">
@@ -83,7 +85,7 @@ const LotusNavigation = () => {
                                 <stop offset = "100%" stopColor = "#d8a94e" /> 
                             </radialGradient>
 
-                            <filter id = "petalGlow">
+                            <filter id = "petalGlow" x = "-30%" y = "-30%" width = "160%" height = "160%">
                                 <feGaussianBlur stdDeviation = "5" result = "blur" />
                                 <feMerge>
                                     <feMergeNode in = "blur" />
@@ -103,7 +105,10 @@ const LotusNavigation = () => {
                                 role = "button"
                                 tabIndex = "0"
                                 aria-label = {petal.name}
-                                onClick = {() => setSelected(petal.name)}
+                                onClick = {() => {
+                                    setSelected(petal.name);
+                                    navigate(petal.path);
+                                }}
 
                                 /*
                                 This allows someone to select a petal using the keyboard.
@@ -117,6 +122,7 @@ const LotusNavigation = () => {
                                     ) {
                                         event.preventDefault();
                                         setSelected(petal.name);
+                                        navigate(petal.path);
                                     }
                                 }}
                                 >

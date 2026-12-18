@@ -1,5 +1,6 @@
 import React from 'react';
 import "./Home.css";
+import LotusNavigation from "./LotusNavigation";
 
 const Home = () => {
     return (
@@ -27,12 +28,12 @@ const Home = () => {
 
                 {/*Interactive Lotus Implementation Program*/}
                 <div class="lotus-navigation">
-                    {/*Code for the lotus petals is put here*/}
+                    <LotusNavigation />
                 </div>
 
                 {/*Code for the Decorative Footer*/}
                 <div className="pond-footer">
-                    <span>Designed with creative</span>
+                    <span>Designed with creativity</span>
                     <span>✦</span>
                     <span>Inspired by nature</span>
                 </div>
