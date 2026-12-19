@@ -1,5 +1,6 @@
 import React from 'react';
 import "./Home.css";
+import PondWater from "./PondWater";
 import LotusNavigation from "./LotusNavigation";
 
 const Home = () => {
@@ -8,6 +9,8 @@ const Home = () => {
 
             {/*The code for the Main Lotus Pond*/}
             <div className="pond-background">
+                <PondWater />
+                
                 {/*The Introduction portion*/}
                 <section className="home-intro">
                     <p className="welcome-text">Namaste & Welcome!</p>
