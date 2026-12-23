@@ -6,18 +6,80 @@ const PondWater = () => {
 
     useEffect(() => {
         const canvas = canvasRef.current;
-        const context = canvas.getContext("2d");
+        //Here WebGL calculates the color of every pixel on the water surface
+        const context = canvas.getContext("webgl", {alpha: true, antialias: true});
+
+        if(!gl){
+            console.error("WebGL is not supported by this browser.");
+            return;
+        }
 
         let animationFrame;
-        let time = 0;
+        let StartTime = performance.now();
 
-        let ripples = [];
+        let mouse = [0.5 , 0.5];
+        let rippleTime = 100;
 
+        const vertexShaderSource = `attirbute vec2 position;
+        
+        void main() {
+            gl_Position = vec4(position, 0.0, 1.0);
+            }`;
+
+        const fragementShaderSource = `
+            precision mediump float;
+            
+            uniform vec2 resolution;
+            uniform float time;
+            uniform vec2 mouse;
+            uniform float rippleTime;
+            
+            void main() {
+            vec2 uv = gl_FragCoord.xy / resolution.xy;
+            
+            vec2 p = uv;
+            p.x *= resolution.x / resolution.y;
+
+            float t = time;
+            float wave1 = sin(p.x * 5.0 + p.y * 3.0 + t * 0.7);
+            float wave2 = sin(p.y * 7.0 - p.x * 2.5 - t * 0.5);
+
+            float wave3 = sin((p.x + p.y) * 8.0 + t * 0.35);
+
+            float distortion = wave1 * 0.035 + wave2 0.025 + wave3 * 0.015;
+
+            vec2 distortedUV = uv;
+
+            distortedUV.x += distortion;
+            distortedUV.y += distortion * 0.7;
+
+            float lightPattern = sin(distotedUV.x * 32.0 + sin(distortedUV.y * 18.0 + t * 0.6) * 3.0 +
+                t * 0.8);
+
+            float lightPattern2 = sin(distortedUV.y * 27.0 + sin(distortedUV.x * 15.0 - t *0.5) * 2.5);
+
+            float caustics = lightPattern * lightPattern2;
+
+            float highlights = smoothstep(0.55, 0.95, caustics);
+
+            vec3 deepBlue = vec3(0.005, 0.055, 0.20);
+            vec3 sapphire = vec3(0.015, 0.22, 0.48);
+            vec3 brightBlue = vec3(0.12, 0.48, 0.75);
+
+            float colorVariation = 0.5 + 0.5 * sin(distortion * 35.0 + t);
+
+            vec3 waterColour = mix(deepBlue, sapphire, colorVariation);
+
+            waterColour = mix(waterColour, brightBlue, highlights * 0.35);
+
+            vec2 ripplePosition = uv - mouse;
+            ripplePosition.x *= resolution.x / resolution.y;
+            }`;
         const resizeCanvas = () => {
             const width = canvas.clientWidth;
             const height = canvas.clientHeight;
             
-            const pixelRatio = window.devicePixelRatio || 1;
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
             canvas.width = width * pixelRatio;
             canvas.height = height * pixelRatio;
@@ -110,9 +172,39 @@ const PondWater = () => {
             const width = canvas.clientWidth;
             const height = canvas.clientHeight;
 
-            context.clearRect(0, 0, width, height);
+            //This is the base sapphire water color
+            const waterGradient = context.createLinearGradient(0, 0, width, height);
+
+            waterGradient.addColorStop(0, "#063b78");
+            waterGradient.addColorStop(0.5, "#07549b");
+            waterGradient.addColorStop(1, "#032b62");
+
+            context.fillStyle = waterGradient;
+
+            context.fillRect(0, 0, width, height);
             drawRipples();
 
+            for (let i = 0; i < 18; i++){
+                const yPosition = (height / 18) * i;
+
+                context.beginPath();
+
+            for(let x = 0; x <= 18; x += 8){
+                const wave1 = Math.sin(x * 0.012 + time *0.025 + i) * 12;
+                const wave2 = Math.sin(x * 0.022 - time *0.018 + i * 0.7) * 6;
+                const y = yPosition + wave1 + wave2;
+
+                if(x == 0){
+                    context.moveTo(x, y);
+                }
+                else {
+                    context.lineTo(x, y);
+                }
+            }
+            context.strokeStyle = "rgba(120, 195, 255, 0.12)";
+            context.lineWidth = 2;
+            context.stroke();
+        }
             const movement = Math.sin(time * 0.025);
             const waveMovement = Math.sin(time * 0.018);
             const shimmer = Math.sin(time * 0.05);
