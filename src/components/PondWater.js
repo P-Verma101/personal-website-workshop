@@ -74,6 +74,11 @@ const PondWater = () => {
 
             vec2 ripplePosition = uv - mouse;
             ripplePosition.x *= resolution.x / resolution.y;
+
+            float distanceFromMouse = length(ripplePosition);
+
+            float rippleWave = sin(distanceFromMouse - rippleTime * 0.35) * 75.0;
+            float rippleFade = exp(-rippleTime * 1.5);
             }`;
         const resizeCanvas = () => {
             const width = canvas.clientWidth;
