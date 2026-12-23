@@ -168,8 +168,29 @@ const PondWater = () => {
         const updateMouse = (event) => {
             const rect = canvas.getBoundingClientRect();
 
-            mouse = [(event.clientX - rect.left) / rect.width, 1 - (cent.clientY)];
+            mouse = [(event.clientX - rect.left) / rect.width, 1 - (event.clientY - rect.top) / rect.height];
+
+            rippleTime = 0;
         };
+
+        const handlePointerMove = (event) => {
+            updateMouse(event);
+        };
+
+        const handlePointerDown = (event) => {
+            updateMouse(event);
+        };
+
+        const animate = (now) => {
+            const elapsed = (now - startTime) / 1000;
+
+            rippleTime += 0.016;
+
+            gl.uniform1f(timeLocation, elapsed);
+            gl.uniform2f(mouseLocation, mouse[0], mouse[1]);
+        };
+
+
 
         const drawWaterGlow = (x, y, radius, opacity) => {
             const gradient = context.createRadialGradient(
@@ -225,31 +246,7 @@ const PondWater = () => {
 
         let lastRippleTime = 0;
 
-        const handlePointerMove = (event) => {
-            const now = Date.now();
-
-            if (now - lastRippleTime < 120) return;
-
-            lastRippleTime = now;
-
-            const rect = canvas.getBoundingClientRect();
-
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            createRipple(x, y);
-        };
-
-        const handlePointerDown = (event) => {
-            const rect = canvas.getBoundingClientRect();
-
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            createRipple(x, y);
-            createRipple(x, y);
-        };
-
+        
         const animate = () => {
             const width = canvas.clientWidth;
             const height = canvas.clientHeight;
@@ -346,7 +343,6 @@ const PondWater = () => {
 
         window.addEventListener("resize", resizeCanvas);
 
-        const pond = canvas.parentElement;
 
         pond.addEventListener("pointermove", handlePointerMove);
         pond.addEventListener("pointerdown", handlePointerDown);
