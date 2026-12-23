@@ -1,11 +1,23 @@
+/*This file uses the React to draw an animated blue water on a canvas using WebGl. with a ripple effect that
+follows the mouse(subject to change in future implementations/changes). Javascript is used to set everything
+up, and a small program on the graphics card(the fragment shader) picks the color of every pixel, every frame.*/
+
+/*This line imports react with 2 hooks:
+    - useEffect = This runs the code after it is rendered
+    - useRef = This holds a refer that presists between renders*/
 import React, { useEffect, useRef } from "react";
+
+//This loads the component's styles by importing the Cascading Styles File, PondWater.css
 import "./PondWater.css";
 
+/*Lines 14-31 create a constance PondWater that gets the canvas, turns on WebGL, and creates the variables 
+that change over time. rippleTime stats at 100 so tgere are no ripples shown on load.*/
 const PondWater = () => {
     const canvasRef = useRef(null);
 
     useEffect(() => {
         const canvas = canvasRef.current;
+
         //Here WebGL calculates the color of every pixel on the water surface
         const context = canvas.getContext("webgl", {alpha: true, antialias: true});
 
@@ -79,19 +91,84 @@ const PondWater = () => {
 
             float rippleWave = sin(distanceFromMouse - rippleTime * 0.35) * 75.0;
             float rippleFade = exp(-rippleTime * 1.5);
+            float riipe = rippleWave * rippleFade * smoothstep (0.45, 0.0, distanceFromMouse);
+
+            waterColour += vec3(0.12, 0.25, 0.35) * ripple;
+
+            gl_FragColor = vec4(waterColour, 1.0);
             }`;
+
+            const createShader = (type, source) => {
+                const shader = gl.createShader(type);
+
+                gl.shaderSource(shader, source);
+                gl.compilerShader(shader);
+
+                if(!gl.getShaderParameter(shader, gl.COMPILE_STATUS)){
+                    console.error(gl.getShaderInfoLog(shader));
+                    gl.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            };
+
+            const vertexShader = createShader(gl.VERTEX_SHADER, vertexShaderSource);
+            const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragementShaderSource);
+
+            if(!vertexShader || !fragmentShader) return;
+
+            //This connects the shaders to the WebGL program that was written
+            const program = gl.createProgram();
+
+            gl.attachShader(program, vertexShader);
+            gl.attachShader(program, fragmentShader);
+            gl.linkProgram(program);
+
+            if(!gl.getProgramParameter(program, gl.LINK_STATUS)){
+                console.error(gl.getProgramInfoLog(program));
+                return;
+            }
+
+            gl.useProgram(program);
+
+            const vertices = newFloat32Arrays([-1, -1, 1, -1, -1, 1, 1, 1]);
+
+            const buffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+            gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+
+            const positionLocation = gl.getAttribLocation(program, "position");
+
+            gl.enableVertexAttirbArray(positionLocation);
+            gl.enableVertexAttirbArray(positionLocation);
+            gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+
+
+            const resolutionLocation = gl.getUniformLocation(program, "resolution");
+            const timeLocation = gl.getUniformLocation(program, "time");
+            const mouseLocation = gl.getUniformLocation(program, "mouse");
+            const rippleLocation = gl.getUniformLocation(program, "rippleTime");
+
         const resizeCanvas = () => {
+            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
             const width = canvas.clientWidth;
             const height = canvas.clientHeight;
             
-            const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+            
+            gl.viewport(0, 0, canvas.width, canvas.height);
+            gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
 
-            canvas.width = width * pixelRatio;
-            canvas.height = height * pixelRatio;
+        };
 
-            context.setTransform (
-                pixelRatio, 0, 0, pixelRatio, 0, 0
-            );
+        const pond = canvas.parentElement;
+
+        const updateMouse = (event) => {
+            const rect = canvas.getBoundingClientRect();
+
+            mouse = [(event.clientX - rect.left) / rect.width, 1 - (cent.clientY)];
         };
 
         const drawWaterGlow = (x, y, radius, opacity) => {
